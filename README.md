@@ -22,7 +22,23 @@ SSR comes from the 2025 paper [*LLMs Reproduce Human Purchase Intent via Semanti
 
 ## Try it in your browser
 
-Don't want to install anything? The same method runs in your browser at [synthetic.aryaman.club](https://synthetic.aryaman.club). The free demo surveys 20 AI customers using your own Anthropic or OpenAI API key, and the key stays in your browser. For bigger surveys, the Studio plan is $20 a month: 30 surveys a month, up to 300 customers, A/B comparison of two versions, age and income splits, interview questions and CSV export.
+Don't want to install anything? The same method runs in your browser at [synthetic.aryaman.club](https://synthetic.aryaman.club). Your first survey is free and needs no API key. Studio is $5 a month (30 surveys, up to 300 customers each, A/B comparisons, CSV export) and Pro is $10 a month (100 surveys, up to 500 customers, three versions at once).
+
+## Famous launches, re-tested
+
+We ran five well-known launches through the method, using the pitch as it was first announced:
+
+| Launch | Mean rating (1 to 5) | Would buy | What really happened |
+|---|---|---|---|
+| [Juicero (2016)](https://synthetic.aryaman.club/teardowns/juicero) | 2.5 | 23% | Shut down in 2017 |
+| [Dyson Zone (2023)](https://synthetic.aryaman.club/teardowns/dyson-zone) | 2.2 | 14% | Discontinued in 2025 |
+| [Glossier Boy Brow (2015)](https://synthetic.aryaman.club/teardowns/glossier-boy-brow) | 3.1 | 44% | Glossier's best-selling product |
+| [Stanley Quencher (2022)](https://synthetic.aryaman.club/teardowns/stanley-quencher) | 3.1 | 42% | Stanley sales doubled in a year |
+| [Liquid Death (2019)](https://synthetic.aryaman.club/teardowns/liquid-death) | 2.6 | 25% | A big success: the method got this one wrong |
+
+Liquid Death sold on branding and identity, which a product pitch does not capture. That is the kind of limit to keep in mind.
+
+**If this saves you from one bad build, please star the repo.** It is how other people find it.
 
 ---
 
