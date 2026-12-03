@@ -264,6 +264,10 @@ Yes. Put them in a JSONL file with a `response` field and run `ssr.py`.
 
 Made by [Aryaman Sinha](https://github.com/AryamanSi17) · Instagram [@ai_aryaman](https://www.instagram.com/ai_aryaman/)
 
+## Contributing
+
+Issues marked `good first issue` are open for anyone. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: star the repo, ask to be assigned, and keep to the standard library.
+
 ## Support
 
 This project is free and open source. If it saved you time, you can [buy me a coffee on Ko-fi](https://ko-fi.com/aryamansinha).
