@@ -8,7 +8,9 @@ In Cursor, Antigravity or anywhere else, pass --llm-cmd with any command that re
 usage:
   simulate.py --concept concept.md --personas personas.jsonl [--question "..."]
               [--samples 2] [--model sonnet] [--workers 8] [--out responses.jsonl]
+              [--dry-run]
   simulate.py ... --llm-cmd 'llm -m gpt-4o'   # any command that reads a prompt on stdin
+  simulate.py ... --dry-run                   # show the size of the run and the first prompt, call no model
 
 personas.jsonl: one JSON object per line, e.g.
   {"id": "p01", "age": 34, "age_band": "25-34", "gender": "female", "income": "middle", "region": "Pune, India"}
@@ -62,9 +64,10 @@ def main():
     ap.add_argument("--llm-cmd", help="any command that reads the prompt on stdin, instead of the detected CLI")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--out", default="responses.jsonl")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="print the number of personas, answers per persona, total model calls and the first prompt, then exit without calling any model")
     a = ap.parse_args()
 
-    cmd = shlex.split(a.llm_cmd) if a.llm_cmd else default_cmd(a.model)
     concept = open(a.concept).read().strip()
     personas = [json.loads(l) for l in open(a.personas) if l.strip()]
     jobs = []
@@ -73,6 +76,20 @@ def main():
         profile = "\n".join(f"- {k.replace('_', ' ')}: {v}" for k, v in p.items() if k != "id")
         prompt = PROMPT.format(profile=profile, concept=concept, question=a.question, system=SYSTEM)
         jobs += [(p, s, prompt) for s in range(a.samples)]
+
+    if a.dry_run:
+        print(f"Personas: {len(personas)}")
+        print(f"Answers per persona: {a.samples}")
+        print(f"Total model calls: {len(jobs)}")
+        if jobs:
+            print("\nFirst prompt:")
+            print("-" * 60)
+            print(jobs[0][2])
+            print("-" * 60)
+        print("Dry run: no model was called and no file was written.")
+        return
+
+    cmd = shlex.split(a.llm_cmd) if a.llm_cmd else default_cmd(a.model)
 
     def run(job):
         p, s, prompt = job
