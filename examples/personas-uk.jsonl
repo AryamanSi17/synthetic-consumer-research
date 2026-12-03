@@ -1,0 +1,10 @@
+{"id": "p01", "age": 18, "age_band": "18-24", "gender": "female", "income": "student, tight budget", "region": "London, England", "occupation": "university student"}
+{"id": "p02", "age": 19, "age_band": "18-24", "gender": "male", "income": "part-time job, tight budget", "region": "Manchester, England", "occupation": "retail assistant"}
+{"id": "p03", "age": 25, "age_band": "25-34", "gender": "non-binary", "income": "lower-middle", "region": "Birmingham, England", "occupation": "junior graphic designer"}
+{"id": "p04", "age": 33, "age_band": "25-34", "gender": "male", "income": "middle", "region": "Leeds, England", "occupation": "secondary school teacher"}
+{"id": "p05", "age": 41, "age_band": "35-44", "gender": "female", "income": "high", "region": "Bristol, England", "occupation": "solicitor"}
+{"id": "p06", "age": 49, "age_band": "45-54", "gender": "female", "income": "middle", "region": "Newcastle upon Tyne, England", "occupation": "NHS nurse"}
+{"id": "p07", "age": 51, "age_band": "45-54", "gender": "male", "income": "upper-middle", "region": "Glasgow, Scotland", "occupation": "civil engineer"}
+{"id": "p08", "age": 59, "age_band": "55-64", "gender": "female", "income": "lower-middle", "region": "Cardiff, Wales", "occupation": "care home worker"}
+{"id": "p09", "age": 66, "age_band": "65+", "gender": "male", "income": "retired, fixed income", "region": "Belfast, Northern Ireland", "occupation": "retired electrician"}
+{"id": "p10", "age": 75, "age_band": "65+", "gender": "female", "income": "retired, fixed income", "region": "Norwich, England", "occupation": "retired primary school teacher"}

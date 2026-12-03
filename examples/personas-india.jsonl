@@ -1,0 +1,10 @@
+{"id": "p01", "age": 19, "age_band": "18-24", "gender": "female", "income": "student, tight budget", "region": "Pune, Maharashtra", "occupation": "engineering student"}
+{"id": "p02", "age": 23, "age_band": "18-24", "gender": "male", "income": "lower-middle", "region": "Lucknow, Uttar Pradesh", "occupation": "delivery rider"}
+{"id": "p03", "age": 27, "age_band": "25-34", "gender": "male", "income": "upper-middle", "region": "Bengaluru, Karnataka", "occupation": "software engineer"}
+{"id": "p04", "age": 31, "age_band": "25-34", "gender": "female", "income": "middle", "region": "Hyderabad, Telangana", "occupation": "bank officer"}
+{"id": "p05", "age": 38, "age_band": "35-44", "gender": "female", "income": "high", "region": "Mumbai, Maharashtra", "occupation": "marketing manager, two kids"}
+{"id": "p06", "age": 44, "age_band": "35-44", "gender": "male", "income": "middle", "region": "Ahmedabad, Gujarat", "occupation": "textile shop owner"}
+{"id": "p07", "age": 50, "age_band": "45-54", "gender": "female", "income": "lower-middle", "region": "Kolkata, West Bengal", "occupation": "government school teacher"}
+{"id": "p08", "age": 56, "age_band": "55-64", "gender": "male", "income": "upper-middle", "region": "New Delhi, Delhi", "occupation": "chartered accountant"}
+{"id": "p09", "age": 62, "age_band": "55-64", "gender": "female", "income": "low", "region": "Jaipur, Rajasthan", "occupation": "domestic worker"}
+{"id": "p10", "age": 68, "age_band": "65+", "gender": "male", "income": "retired, pension", "region": "Chennai, Tamil Nadu", "occupation": "retired railway clerk"}
