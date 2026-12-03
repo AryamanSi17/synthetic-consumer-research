@@ -14,7 +14,7 @@ usage:
 Standard library only, except the embedder: OpenAI needs OPENAI_API_KEY (no package),
 local needs `pip install sentence-transformers`.
 """
-import argparse, json, math, os, re, sys, urllib.request
+import argparse, csv, json, math, os, re, sys, tempfile, urllib.request
 from collections import defaultdict
 
 
@@ -99,6 +99,37 @@ def summarise(rows):
     return {"n": len(rows), "pmf": p, "mean": mean_rating(p), "top2": p[3] + p[4]}
 
 
+STANDARD_PERSONA_FIELDS = ("id", "age", "age_band", "gender", "income", "region", "occupation")
+
+
+def write_csv(path, rows):
+    """Write scored rows to CSV with standard persona fields, union of extra fields, answer, rating, and p1..p5."""
+    reserved = {"response", "pmf", "expected_rating"}
+    seen = set()
+    all_keys = []
+    for r in rows:
+        for k in r:
+            if k not in reserved and k not in seen:
+                seen.add(k)
+                all_keys.append(k)
+    persona_fields = [k for k in STANDARD_PERSONA_FIELDS if k in seen]
+    extra_fields = [k for k in all_keys if k not in STANDARD_PERSONA_FIELDS]
+    prob_fields = [f"p{i}" for i in range(1, 6)]
+    fieldnames = persona_fields + extra_fields + ["response", "expected_rating"] + prob_fields
+
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        for r in rows:
+            out = {k: r.get(k, "") for k in persona_fields + extra_fields}
+            out["response"] = r.get("response", "")
+            out["expected_rating"] = r.get("expected_rating", "")
+            pmf = r.get("pmf", [])
+            for i, col in enumerate(prob_fields):
+                out[col] = round(pmf[i], 6) if i < len(pmf) else ""
+            writer.writerow(out)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("responses", nargs="?", help="JSONL with a 'response' field (and persona fields)")
@@ -157,10 +188,11 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "scored.jsonl"), "w") as f:
         f.writelines(json.dumps(r) + "\n" for r in rows)
+    write_csv(os.path.join(a.out, "scored.csv"), rows)
     json.dump(total, open(os.path.join(a.out, "summary.json"), "w"), indent=2)
     open(os.path.join(a.out, "report.md"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))
-    print(f"\nSaved to {a.out}/ (report.md, summary.json, scored.jsonl)")
+    print(f"\nSaved to {a.out}/ (report.md, summary.json, scored.jsonl, scored.csv)")
 
 
 def selftest():
@@ -173,6 +205,31 @@ def selftest():
     assert ks_similarity([0.2] * 5, [0.2] * 5) == 1 and abs(ks_similarity([1, 0, 0, 0, 0], [0, 0, 0, 0, 1])) < 1e-9
     assert abs(set_pmf([0.1, 0.2, 0.3, 0.4, 0.5], eps=0.1)[0] - 0.1 / 1.1) < 1e-9
     assert first_sentence("Very unlikely. $3,499 is a lot.") == "Very unlikely."
+    with tempfile.TemporaryDirectory() as td:
+        csv_path = os.path.join(td, "scored.csv")
+        sample_rows = [
+            {
+                "id": "p1", "age": 30, "age_band": "25-34", "gender": "female",
+                "income": "middle", "region": "Austin", "occupation": "engineer",
+                "extra_a": "alpha", "response": "Looks good.", "expected_rating": 4.0,
+                "pmf": [0.05, 0.05, 0.1, 0.45, 0.35],
+            },
+            {
+                "id": "p2", "age": 45, "age_band": "45-54", "gender": "male",
+                "income": "high", "region": "Seattle", "occupation": "teacher",
+                "extra_b": "beta", "response": "Too pricey.", "expected_rating": 2.0,
+                "pmf": [0.3, 0.45, 0.2, 0.05, 0.0],
+            },
+        ]
+        write_csv(csv_path, sample_rows)
+        with open(csv_path, newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            assert "extra_a" in reader.fieldnames and "extra_b" in reader.fieldnames
+            assert reader.fieldnames[-7:] == ["response", "expected_rating", "p1", "p2", "p3", "p4", "p5"]
+            out_rows = list(reader)
+        assert len(out_rows) == 2
+        assert out_rows[0]["extra_a"] == "alpha" and out_rows[0]["extra_b"] == ""
+        assert out_rows[1]["extra_b"] == "beta" and out_rows[1]["p2"] == "0.45"
     print("selftest ok")
 
 

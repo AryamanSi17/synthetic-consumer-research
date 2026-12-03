@@ -140,6 +140,8 @@ python3 scripts/simulate.py --concept ../../examples/concept.md --personas ../..
 python3 scripts/ssr.py responses.jsonl --by age_band --first-sentence --out results
 ```
 
+This writes `report.md`, `summary.json`, `scored.jsonl`, and `scored.csv` (one row per answer, ready for Excel or Google Sheets) to `results/`.
+
 Already have real survey results? Add `--human 12,30,80,150,90` (the counts for ratings 1 to 5) to measure how close the synthetic survey gets. This is the best way to check the setup before trusting it.
 
 ### Optional extras
