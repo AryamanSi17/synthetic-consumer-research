@@ -142,6 +142,12 @@ python3 scripts/ssr.py responses.jsonl --by age_band --first-sentence --out resu
 
 This writes `report.md`, `summary.json`, `scored.jsonl`, and `scored.csv` (one row per answer, ready for Excel or Google Sheets) to `results/`.
 
+No account or model yet? Try a demo run with a fake model that makes up short answers. The answers are random and do not give real results. Use it only to see how the scripts work.
+
+```bash
+python3 scripts/simulate.py --concept ../../examples/concept.md --personas ../../examples/personas.jsonl --llm-cmd "python3 ../../examples/fake_llm.py"
+```
+
 Already have real survey results? Add `--human 12,30,80,150,90` (the counts for ratings 1 to 5) to measure how close the synthetic survey gets. This is the best way to check the setup before trusting it.
 
 ### Optional extras
