@@ -4,7 +4,7 @@ Thanks for wanting to help. This project is small on purpose, and these rules ke
 
 ## Before you start
 
-1. **Star the repo.** This is required. A pull request is only merged once its author has starred the repo. Stars help other people find the project.
+1. **Star the repo first. This is mandatory.** Issues are only assigned to people who have starred the repo, and a pull request is only merged once its author has starred it. Stars help other people find the project.
 2. **Pick an issue and ask for it.** Comment on the issue to say you want it, and wait until it is assigned to you. If someone already asked, pick another one. Issues marked `good first issue` are a good place to begin.
 3. **One issue per pull request.** Keep each pull request to one change. Write `Closes #N` in the description.
 
