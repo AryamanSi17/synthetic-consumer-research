@@ -8,15 +8,18 @@ In Cursor, Antigravity or anywhere else, pass --llm-cmd with any command that re
 usage:
   simulate.py --concept concept.md --personas personas.jsonl [--question "..."]
               [--samples 2] [--model sonnet] [--workers 8] [--out responses.jsonl]
-              [--dry-run]
+              [--retries 3] [--dry-run]
   simulate.py ... --llm-cmd 'llm -m gpt-4o'   # any command that reads a prompt on stdin
   simulate.py ... --dry-run                   # show the size of the run and the first prompt, call no model
+  simulate.py ... --retries 0                 # give up on the first error, no retries
+
+A failed call is retried up to --retries times (default 3), waiting 2, 4 and 8 seconds.
 
 personas.jsonl: one JSON object per line, e.g.
   {"id": "p01", "age": 34, "age_band": "25-34", "gender": "female", "income": "middle", "region": "Pune, India"}
 Every field except "id" is shown to the model as the consumer's profile.
 """
-import argparse, json, shlex, shutil, subprocess, sys
+import argparse, json, shlex, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 SYSTEM = "Reply briefly to any questions posed to you."  # the paper's system prompt
@@ -47,11 +50,22 @@ def default_cmd(model):
     sys.exit("No agent CLI found (claude, codex or gemini). Pass --llm-cmd, e.g. --llm-cmd 'llm -m gpt-4o'")
 
 
-def ask(cmd, prompt):
-    r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=300)
-    if r.returncode:
-        raise RuntimeError(r.stderr.strip()[:300])
-    return r.stdout.strip()
+def ask(cmd, prompt, retries=3):
+    """Run the model command. A failed call is retried up to `retries` times,
+    waiting 2, 4, 8 ... seconds. With retries=0 it gives up on the first error."""
+    for attempt in range(retries + 1):
+        try:
+            r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=300)
+            if r.returncode:
+                raise RuntimeError(r.stderr.strip()[:300])
+            return r.stdout.strip()
+        except (RuntimeError, subprocess.TimeoutExpired) as e:
+            if attempt == retries:
+                tries = attempt + 1
+                raise RuntimeError(f"{e} (gave up after {tries} attempt{'s' if tries > 1 else ''})") from e
+            wait = 2 ** (attempt + 1)
+            print(f"  call failed: {e}; retry {attempt + 1} of {retries} in {wait}s", file=sys.stderr)
+            time.sleep(wait)
 
 
 def main():
@@ -64,9 +78,12 @@ def main():
     ap.add_argument("--llm-cmd", help="any command that reads the prompt on stdin, instead of the detected CLI")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--out", default="responses.jsonl")
+    ap.add_argument("--retries", type=int, default=3,
+                    help="how many times to retry a failed call, waiting 2, 4 and 8 seconds (default 3, 0 turns retries off)")
     ap.add_argument("--dry-run", action="store_true",
                     help="print the number of personas, answers per persona, total model calls and the first prompt, then exit without calling any model")
     a = ap.parse_args()
+    a.retries = max(a.retries, 0)
 
     concept = open(a.concept).read().strip()
     personas = [json.loads(l) for l in open(a.personas) if l.strip()]
@@ -94,7 +111,7 @@ def main():
     def run(job):
         p, s, prompt = job
         try:
-            return {**p, "sample": s, "question": a.question, "response": ask(cmd, prompt)}
+            return {**p, "sample": s, "question": a.question, "response": ask(cmd, prompt, a.retries)}
         except Exception as e:
             print(f"  {p['id']} sample {s} failed: {e}", file=sys.stderr)
             return None
