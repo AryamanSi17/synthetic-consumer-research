@@ -28,14 +28,14 @@ def pick_answers(rows, k):
     rows = sorted(rows, key=lambda r: r["expected_rating"])
     seen, out = set(), []
     for i, r in enumerate(rows):  # skip repeated answers from the same persona
+        if len(out) >= k:
+            break
         # Rows without an id come from real survey answers, not from a persona
         # that answered twice, so each of them is its own row.
         key = r["id"] if r.get("id") is not None else ("row", i)
         if key not in seen:
             seen.add(key)
             out.append(r["response"])
-        if len(out) == k:
-            break
     return out
 
 
@@ -48,6 +48,7 @@ def selftest():
     ]
     assert pick_answers(rows, 5) == ["Too pricey.", "Looks good."], pick_answers(rows, 5)
     assert pick_answers(rows, 1) == ["Too pricey."]
+    assert pick_answers(rows, 0) == []
     # rows without an id are real survey answers, not one repeated persona
     real = [
         {"response": "I would buy it.", "expected_rating": 4.5},
