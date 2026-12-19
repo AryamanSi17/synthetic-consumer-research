@@ -42,17 +42,17 @@ def pick_answers(rows, k):
 def selftest():
     # the same persona twice: one answer is enough
     rows = [
+        {"id": "p2", "response": "Looks good.", "expected_rating": 4.0},
         {"id": "p1", "response": "Too pricey.", "expected_rating": 2.0},
         {"id": "p1", "response": "Too pricey, again.", "expected_rating": 2.0},
-        {"id": "p2", "response": "Looks good.", "expected_rating": 4.0},
     ]
     assert pick_answers(rows, 5) == ["Too pricey.", "Looks good."], pick_answers(rows, 5)
     assert pick_answers(rows, 1) == ["Too pricey."]
     # rows without an id are real survey answers, not one repeated persona
     real = [
+        {"response": "I would buy it.", "expected_rating": 4.5},
         {"response": "Not for me.", "expected_rating": 1.5},
         {"response": "Maybe later.", "expected_rating": 3.0},
-        {"response": "I would buy it.", "expected_rating": 4.5},
     ]
     assert pick_answers(real, 2) == ["Not for me.", "Maybe later."], pick_answers(real, 2)
     assert pick_answers(real, 10) == ["Not for me.", "Maybe later.", "I would buy it."]
