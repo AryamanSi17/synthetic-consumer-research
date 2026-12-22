@@ -8,7 +8,7 @@ usage:
   interview.py results [--answers 15] [--questions 6] [--model sonnet] [--llm-cmd '...']
 Writes results/interview-questions.md.
 """
-import argparse, json, os, shlex
+import argparse, json, os, shlex, sys
 from simulate import ask, default_cmd
 
 PROMPT = """Below are the most negative answers from a simulated consumer survey about a product concept.
@@ -43,7 +43,7 @@ def main():
     ap.add_argument("--model")
     ap.add_argument("--llm-cmd")
     a = ap.parse_args()
-    rows = [json.loads(l) for l in open(os.path.join(a.results, "scored.jsonl")) if l.strip()]
+    scored = os.path.join(a.results, "scored.jsonl")     if not os.path.isfile(scored):         print(f"No scored.jsonl found in {a.results}. Run ssr.py first to score the survey.", file=sys.stderr)         return 1     with open(scored) as f:         rows = [json.loads(l) for l in f if l.strip()]     if not rows:         print(f"scored.jsonl in {a.results} is empty. Run ssr.py first to score the survey.", file=sys.stderr)         return 1
     answers = pick_answers(rows, a.answers)
     cmd = shlex.split(a.llm_cmd) if a.llm_cmd else default_cmd(a.model)
     text = ask(cmd, PROMPT.format(n=a.questions, answers="\n".join(f"- {x}" for x in answers)))
@@ -55,4 +55,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
