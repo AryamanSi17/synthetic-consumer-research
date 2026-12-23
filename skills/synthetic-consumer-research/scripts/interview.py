@@ -8,8 +8,8 @@ usage:
   interview.py results [--answers 15] [--questions 6] [--model sonnet] [--llm-cmd '...']
 Writes results/interview-questions.md.
 """
-import argparse, json, os, shlex
-from simulate import ask, default_cmd
+import argparse, json, os
+from simulate import ask, resolve_cmd
 
 PROMPT = """Below are the most negative answers from a simulated consumer survey about a product concept.
 They are from AI personas, not real people, so treat them as guesses to check.
@@ -45,7 +45,7 @@ def main():
     a = ap.parse_args()
     rows = [json.loads(l) for l in open(os.path.join(a.results, "scored.jsonl")) if l.strip()]
     answers = pick_answers(rows, a.answers)
-    cmd = shlex.split(a.llm_cmd) if a.llm_cmd else default_cmd(a.model)
+    cmd = resolve_cmd(a.llm_cmd, a.model)
     text = ask(cmd, PROMPT.format(n=a.questions, answers="\n".join(f"- {x}" for x in answers)))
     out = os.path.join(a.results, "interview-questions.md")
     open(out, "w").write("# Questions for real customer interviews\n\n"
