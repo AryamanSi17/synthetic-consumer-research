@@ -22,7 +22,7 @@ SSR comes from the 2025 paper [*LLMs Reproduce Human Purchase Intent via Semanti
 
 ## Try it in your browser
 
-Don't want to install anything? The same method runs in your browser at [synthetic.aryaman.club](https://synthetic.aryaman.club). Your first survey is free and needs no API key. Studio is $1 a month (5 surveys, up to 300 customers each) and Pro is $5 a month (15 surveys, up to 500 customers each, three versions at once).
+Don't want to install anything? The same method runs in your browser at [synthetic.aryaman.club](https://synthetic.aryaman.club). Your first survey is free and needs no API key. Studio is $1 a month (5 surveys, up to 1,000 customers each) and Pro is $5 a month (15 surveys, up to 2,000 customers each, three versions at once).
 
 ## Famous launches, re-tested
 
@@ -54,6 +54,7 @@ Liquid Death sold on branding and identity, which a product pitch does not captu
 - [Limits: read before you trust it](#limits-read-before-you-trust-it)
 - [FAQ](#faq)
 - [Credits and citation](#credits-and-citation)
+- [Contributing](#contributing)
 
 ## What it does
 
@@ -141,6 +142,11 @@ python3 scripts/ssr.py responses.jsonl --by age_band --first-sentence --out resu
 ```
 
 This writes `report.md`, `summary.json`, `scored.jsonl`, and `scored.csv` (one row per answer, ready for Excel or Google Sheets) to `results/`.
+
+Two useful options for `simulate.py`:
+
+- `--dry-run` shows how many personas, answers and model calls a run will make, and the first prompt, then stops without calling the model. Use it to check the size of a big run first.
+- `--retries 3` (the default) tries a failed model call again, waiting 2, 4 and then 8 seconds. Use `--retries 0` to turn this off.
 
 No account or model yet? Try a demo run with a fake model that makes up short answers. The answers are random and do not give real results. Use it only to see how the scripts work.
 
@@ -270,11 +276,17 @@ Yes. Put them in a JSONL file with a `response` field and run `ssr.py`.
 }
 ```
 
-Made by [Aryaman Sinha](https://github.com/AryamanSi17) · Instagram [@ai_aryaman](https://www.instagram.com/ai_aryaman/)
+Made by [Aryaman Sinha](https://www.aryaman.club) · [GitHub](https://github.com/AryamanSi17) · [X](https://x.com/aryamansi1712) · [LinkedIn](https://www.linkedin.com/in/aryamansi1712/) · Instagram [@ai_aryaman](https://www.instagram.com/ai_aryaman/)
 
 ## Contributing
 
-Issues marked `good first issue` are open for anyone. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: star the repo, ask to be assigned, and keep to the standard library.
+New contributors are welcome, and you don't need to know the paper to help. Many issues are small and clearly described.
+
+1. **Star the repo.** This is required before an issue is assigned to you.
+2. Pick one of the [good first issues](https://github.com/AryamanSi17/synthetic-consumer-research/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee) that nobody has taken, and comment to ask for it.
+3. Read [CONTRIBUTING.md](CONTRIBUTING.md): standard library only, one issue per pull request, and run the self-tests before you open it.
+
+Thanks to everyone who has contributed so far: [@santhoshelumalai701-create](https://github.com/santhoshelumalai701-create), [@YashJha22](https://github.com/YashJha22), [@MohamedO6](https://github.com/MohamedO6), [@Furox-Art](https://github.com/Furox-Art) and [@d1ovoo](https://github.com/d1ovoo).
 
 ## Support
 

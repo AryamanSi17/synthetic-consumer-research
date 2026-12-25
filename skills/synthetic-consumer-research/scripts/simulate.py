@@ -19,7 +19,7 @@ personas.jsonl: one JSON object per line, e.g.
   {"id": "p01", "age": 34, "age_band": "25-34", "gender": "female", "income": "middle", "region": "Pune, India"}
 Every field except "id" is shown to the model as the consumer's profile.
 """
-import argparse, json, shlex, shutil, subprocess, sys, time
+import argparse, contextlib, io, json, os, shlex, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
 SYSTEM = "Reply briefly to any questions posed to you."  # the paper's system prompt
@@ -69,6 +69,8 @@ def ask(cmd, prompt, retries=3):
 
 
 def main():
+    if sys.argv[1:] == ["--selftest"]:
+        return selftest()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--concept", required=True, help="text or markdown file describing the product")
     ap.add_argument("--personas", required=True)
@@ -84,6 +86,10 @@ def main():
                     help="print the number of personas, answers per persona, total model calls and the first prompt, then exit without calling any model")
     a = ap.parse_args()
     a.retries = max(a.retries, 0)
+    if a.samples < 1:
+        ap.error("--samples must be at least 1")
+    if a.workers < 1:
+        ap.error("--workers must be at least 1")
 
     concept = open(a.concept).read().strip()
     personas = [json.loads(l) for l in open(a.personas) if l.strip()]
@@ -123,6 +129,40 @@ def main():
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
                 done += 1
     print(f"{done}/{len(jobs)} answers saved to {a.out}")
+
+
+
+def selftest() -> None:
+    def expect_error(argv):
+        old_argv = sys.argv
+        sys.argv = ["simulate.py"] + argv
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                main()
+        except SystemExit as e:
+            assert e.code == 2, (argv, e.code)
+        else:
+            raise AssertionError(f"{argv} should have stopped with an error")
+        finally:
+            sys.argv = old_argv
+
+    with tempfile.TemporaryDirectory() as tmp:
+        old_cwd = os.getcwd()
+        os.chdir(tmp)
+        try:
+            # Below-one counts stop before any output file is touched.
+            expect_error(["--concept", "c.md", "--personas", "p.jsonl", "--samples", "0"])
+            expect_error(["--concept", "c.md", "--personas", "p.jsonl", "--workers", "0", "--out", "test.jsonl"])
+            expect_error(["--concept", "c.md", "--personas", "p.jsonl", "--workers", "0", "--dry-run"])
+            assert not os.path.exists("test.jsonl")
+            with open("test.jsonl", "w") as f:
+                f.write("keep me\n")
+            expect_error(["--concept", "c.md", "--personas", "p.jsonl", "--workers", "0", "--out", "test.jsonl"])
+            with open("test.jsonl") as f:
+                assert f.read() == "keep me\n"
+        finally:
+            os.chdir(old_cwd)
+    print("selftest ok")
 
 
 if __name__ == "__main__":
