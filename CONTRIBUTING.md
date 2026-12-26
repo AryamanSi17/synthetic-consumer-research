@@ -22,6 +22,8 @@ Thanks for wanting to help. This project is small on purpose, and these rules ke
   python3 compare.py --selftest
   ```
 
+  Run the unit tests from the repo root with `python3 -m unittest discover -s tests` (or one file, for example `python3 -m unittest tests.test_interview`).
+
   If you add logic, add a check for it to the matching `selftest()`.
 
 ## Rules for data and text
