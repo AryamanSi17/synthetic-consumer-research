@@ -44,6 +44,10 @@ def main():
     ap.add_argument("--model")
     ap.add_argument("--llm-cmd")
     a = ap.parse_args()
+    if a.answers < 1:
+        ap.error("--answers must be at least 1")
+    if a.questions < 1:
+        ap.error("--questions must be at least 1")
     scored = os.path.join(a.results, "scored.jsonl")
     if not os.path.isfile(scored):
         print(f"No scored.jsonl found in {a.results}. Run ssr.py first to score the survey.", file=sys.stderr)
