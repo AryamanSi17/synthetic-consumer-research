@@ -50,6 +50,17 @@ def default_cmd(model):
     sys.exit("No agent CLI found (claude, codex or gemini). Pass --llm-cmd, e.g. --llm-cmd 'llm -m gpt-4o'")
 
 
+def resolve_cmd(llm_cmd, model):
+    """Build the model command and check it can be found before any call is made.
+    interview.py uses this too, so both scripts give the same message."""
+    cmd = shlex.split(llm_cmd) if llm_cmd else default_cmd(model)
+    if not cmd:
+        sys.exit("The model command is empty. Pass a command with --llm-cmd, e.g. --llm-cmd 'llm -m gpt-4o'")
+    if not shutil.which(cmd[0]):
+        sys.exit(f"Model command not found: {cmd[0]}. Check the spelling, or install the tool it names.")
+    return cmd
+
+
 def ask(cmd, prompt, retries=3):
     """Run the model command. A failed call is retried up to `retries` times,
     waiting 2, 4, 8 ... seconds. With retries=0 it gives up on the first error."""
@@ -112,7 +123,7 @@ def main():
         print("Dry run: no model was called and no file was written.")
         return
 
-    cmd = shlex.split(a.llm_cmd) if a.llm_cmd else default_cmd(a.model)
+    cmd = resolve_cmd(a.llm_cmd, a.model)
 
     def run(job):
         p, s, prompt = job
@@ -129,22 +140,37 @@ def main():
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
                 done += 1
     print(f"{done}/{len(jobs)} answers saved to {a.out}")
+    if done == 0:
+        sys.exit(1)
 
 
 
 def selftest() -> None:
-    def expect_error(argv):
+    def run_main(argv):
         old_argv = sys.argv
         sys.argv = ["simulate.py"] + argv
         try:
-            with contextlib.redirect_stderr(io.StringIO()):
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 main()
+        finally:
+            sys.argv = old_argv
+
+    def expect_error(argv):
+        try:
+            run_main(argv)
         except SystemExit as e:
             assert e.code == 2, (argv, e.code)
         else:
             raise AssertionError(f"{argv} should have stopped with an error")
-        finally:
-            sys.argv = old_argv
+
+    # A model command that cannot be found stops with one clear message.
+    try:
+        resolve_cmd("no-such-model-tool", None)
+    except SystemExit as e:
+        assert "no-such-model-tool" in str(e.code), e.code
+    else:
+        raise AssertionError("a missing model command should have stopped with an error")
+    assert resolve_cmd(shlex.quote(sys.executable), None) == [sys.executable]
 
     with tempfile.TemporaryDirectory() as tmp:
         old_cwd = os.getcwd()
@@ -160,6 +186,19 @@ def selftest() -> None:
             expect_error(["--concept", "c.md", "--personas", "p.jsonl", "--workers", "0", "--out", "test.jsonl"])
             with open("test.jsonl") as f:
                 assert f.read() == "keep me\n"
+            # A command that always fails saves nothing and exits non-zero.
+            with open("concept.md", "w") as f:
+                f.write("A bottle.\n")
+            with open("personas.jsonl", "w") as f:
+                f.write('{"id": "p01"}\n')
+            try:
+                run_main(["--concept", "concept.md", "--personas", "personas.jsonl",
+                          "--samples", "1", "--retries", "0", "--out", "out.jsonl",
+                          "--llm-cmd", f"{shlex.quote(sys.executable)} -c 'raise SystemExit(1)'"])
+            except SystemExit as e:
+                assert e.code == 1, e.code
+            else:
+                raise AssertionError("a run that saves no answers should exit non-zero")
         finally:
             os.chdir(old_cwd)
     print("selftest ok")
