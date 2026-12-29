@@ -39,6 +39,7 @@ Thanks for wanting to help. This project is small on purpose, and these rules ke
 - [ ] Standard library only.
 - [ ] The self-tests pass.
 - [ ] I described what I changed and how I tested it.
+- [ ] I added a short entry under "Unreleased" in `CHANGELOG.md` (if the change affects users).
 
 ## Licence
 
