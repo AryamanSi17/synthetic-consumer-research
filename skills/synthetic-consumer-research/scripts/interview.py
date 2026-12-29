@@ -10,7 +10,8 @@ usage:
 Writes results/interview-questions.md.
 """
 import argparse, json, os, shlex, sys
-from simulate import ask, default_cmd
+from simulate import ask, default_cmd, resolve_cmd
+
 
 PROMPT = """Below are the most negative answers from a simulated consumer survey about a product concept.
 They are from AI personas, not real people, so treat them as guesses to check.
@@ -54,7 +55,7 @@ def main():
         print(f"scored.jsonl in {a.results} is empty. Run ssr.py first to score the survey.", file=sys.stderr)
         return 1
     answers = pick_answers(rows, a.answers)
-    cmd = shlex.split(a.llm_cmd) if a.llm_cmd else default_cmd(a.model)
+    cmd = resolve_cmd(a.llm_cmd, a.model)
     text = ask(cmd, PROMPT.format(n=a.questions, answers="\n".join(f"- {x}" for x in answers)))
     out = os.path.join(a.results, "interview-questions.md")
     open(out, "w").write("# Questions for real customer interviews\n\n"
@@ -65,3 +66,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+  
