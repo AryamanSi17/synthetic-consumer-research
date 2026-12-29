@@ -20,6 +20,7 @@ Thanks for wanting to help. This project is small on purpose, and these rules ke
   cd skills/synthetic-consumer-research/scripts
   python3 ssr.py --selftest
   python3 compare.py --selftest
+  python3 interview.py --selftest
   ```
 
   If you add logic, add a check for it to the matching `selftest()`.
