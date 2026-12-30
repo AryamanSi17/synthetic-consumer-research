@@ -33,6 +33,18 @@ class InterviewMissingScoredTest(unittest.TestCase):
         self.assertIn("Run ssr.py first", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_counts_below_one(self):
+        for flag, value in (("--answers", "0"), ("--questions", "-2")):
+            with self.subTest(flag=flag):
+                result = subprocess.run(
+                    [sys.executable, str(SCRIPT), "missing-folder", flag, value],
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(f"{flag} must be at least 1", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
